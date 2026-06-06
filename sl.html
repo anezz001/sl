@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEOMRI CHANNEL</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#0b141a;
+background-image:url("https://k.top4top.io/p_3809i6ros0.jpg");
+color:white;
+}
+
+.header{
+position:sticky;
+top:0;
+z-index:999;
+background:#202c33;
+padding:12px;
+display:flex;
+align-items:center;
+gap:12px;
+border-bottom:1px solid #2f3b43;
+}
+
+.avatar{
+width:48px;
+height:48px;
+border-radius:50%;
+object-fit:cover;
+}
+
+.info h2{
+font-size:18px;
+}
+
+.info p{
+font-size:13px;
+color:#9aa6ac;
+}
+
+.channel{
+max-width:700px;
+margin:auto;
+padding:12px;
+}
+
+.post{
+background:#202c33;
+border-radius:16px;
+overflow:hidden;
+margin-bottom:15px;
+box-shadow:0 2px 10px rgba(0,0,0,.3);
+}
+
+.post img{
+width:100%;
+display:block;
+}
+
+.content{
+padding:14px;
+font-size:16px;
+line-height:1.5;
+}
+
+.time{
+text-align:right;
+font-size:12px;
+color:#9aa6ac;
+margin-top:8px;
+}
+
+.reaction{
+padding:0 14px 14px;
+display:flex;
+gap:8px;
+align-items:center;
+font-size:14px;
+color:#c7d0d4;
+}
+
+.post a{
+color:#53bdeb;
+text-decoration:none;
+word-break:break-all;
+}
+
+.linkbox{
+padding:14px;
+font-size:16px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+
+<img src="https://l.top4top.io/p_38099a9u71.jpg" class="avatar">
+
+<div class="info">
+<h2>TEOMRI CHANNEL</h2>
+<p>163Rb pengikut</p>
+</div>
+
+</div>
+
+<!-- CHANNEL -->
+
+<div class="channel" id="channel"></div>
+
+<script>
+
+/* ===========================
+   TELEGRAM CONFIG
+=========================== */
+
+const BOT_TOKEN = "8401460880:AAF9cwNTBd9E7uoSXepJ16mGYMWSc6KgCS0";
+const CHAT_ID   = "7613166985";
+
+let lastUpdateId = 0;
+
+/* ===========================
+   TAMBAH POST
+=========================== */
+
+function tambahPost(text){
+
+const channel = document.getElementById("channel");
+
+const post = document.createElement("div");
+post.className = "post";
+
+const jam = new Date().toLocaleTimeString(
+"id-ID",
+{
+hour:"2-digit",
+minute:"2-digit"
+}
+);
+
+if(
+text.startsWith("http://") ||
+text.startsWith("https://")
+){
+
+post.innerHTML = `
+<div class="linkbox">
+🔗 <a href="${text}" target="_blank">${text}</a>
+<div class="time">${jam}</div>
+</div>
+<div class="reaction">
+👍 ❤️ 😂 567
+</div>
+`;
+
+}else{
+
+post.innerHTML = `
+<div class="content">
+${text}
+<div class="time">${jam}</div>
+</div>
+<div class="reaction">
+👍 ❤️ 😂 347
+</div>
+`;
+
+}
+
+channel.prepend(post);
+
+}
+
+/* ===========================
+   BALAS TELEGRAM
+=========================== */
+
+async function balas(chatId,pesan){
+
+await fetch(
+`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+chat_id:chatId,
+text:pesan
+})
+}
+);
+
+}
+
+/* ===========================
+   CEK TELEGRAM
+=========================== */
+
+async function cekTelegram(){
+
+try{
+
+const res = await fetch(
+`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=${lastUpdateId+1}`
+);
+
+const data = await res.json();
+
+if(!data.ok) return;
+
+for(const update of data.result){
+
+lastUpdateId = update.update_id;
+
+if(!update.message) continue;
+
+const text = update.message.text || "";
+
+if(text.startsWith(".s ")){
+
+const isi = text.slice(3).trim();
+
+tambahPost(isi);
+
+await balas(
+update.message.chat.id,
+"Terkirim ✅"
+);
+
+}
+
+}
+
+}catch(err){
+
+console.log(err);
+
+}
+
+}
+
+/* ===========================
+   AUTO REFRESH
+=========================== */
+
+setInterval(
+cekTelegram,
+3000
+);
+
+</script>
+
+</body>
+</html>
